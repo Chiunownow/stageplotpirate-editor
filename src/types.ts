@@ -112,6 +112,30 @@ export interface StageDocument {
   updatedAt: string;
 }
 
+/** User-uploaded image kept in IndexedDB and referenced by item.asset. */
+export interface UploadedAsset {
+  key: string;
+  title: string;
+  mime: string;
+  w: number;
+  h: number;
+  src: string;
+  thumb: string;
+  bytes: number;
+  createdAt: string;
+}
+
+/** User-saved preset: item templates relative to the preset origin. */
+export interface SavedPreset {
+  id: string;
+  name: string;
+  w: number;
+  h: number;
+  preview: string;
+  items: Item[];
+  createdAt: string;
+}
+
 export interface View {
   x: number;
   y: number;

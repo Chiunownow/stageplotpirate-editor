@@ -6,6 +6,7 @@
 标准工作流程：
 1. const doc = StagePlot.getDocument() 了解页面尺寸和已有对象（坐标原点在页面左上角，单位为像素）。
 2. 用 StagePlot.listAssets("drum") / listAssets("singer") 搜索素材键；用 StagePlot.listPresets() 查看整套预设。
+   用户上传的自定义素材（custom/ 开头）与自定义预设（custom:true）也在列表中，可直接使用。
 3. 用 StagePlot.apply([...ops]) 一次性完成修改（整组合并为一步撤销，失败自动回滚）。
 4. 用 StagePlot.exportPNG({download:true}) 或 StagePlot.exportPDF({download:true}) 导出文件。
 

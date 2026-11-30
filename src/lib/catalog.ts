@@ -1,5 +1,6 @@
 import catalogJson from '../data/catalog.json';
 import presetsJson from '../data/presets.json';
+import type { UploadedAsset } from '../types';
 
 export interface CatalogItem {
   id: string;
@@ -26,6 +27,8 @@ export interface CatalogAsset {
   thumb: string;
   categories: string[];
 }
+
+export type CustomCatalogAsset = CatalogAsset & UploadedAsset & { custom: true };
 
 export interface PresetItem {
   asset: string;
@@ -58,6 +61,28 @@ export const PRESETS = presetsJson as unknown as Preset[];
 export const ASSETS = CATALOG.assets;
 export const CATEGORIES = CATALOG.categories;
 
+const CUSTOM_ASSETS: Record<string, CustomCatalogAsset> = {};
+
+export function toCustomCatalogAsset(asset: UploadedAsset): CustomCatalogAsset {
+  return { ...asset, categories: ['custom'], custom: true };
+}
+
+export function registerCustomAsset(asset: UploadedAsset | CustomCatalogAsset): void {
+  CUSTOM_ASSETS[asset.key] = 'custom' in asset ? (asset as CustomCatalogAsset) : toCustomCatalogAsset(asset);
+}
+
+export function registerCustomAssets(assets: UploadedAsset[]): void {
+  for (const asset of assets) registerCustomAsset(asset);
+}
+
+export function unregisterCustomAsset(key: string): void {
+  delete CUSTOM_ASSETS[key];
+}
+
+export function listCustomAssets(): CustomCatalogAsset[] {
+  return Object.values(CUSTOM_ASSETS).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export function assetHref(src: string | undefined): string {
   if (!src) return '';
   if (/^(https?:|data:|blob:)/.test(src)) return src;
@@ -70,7 +95,7 @@ export function assetHref(src: string | undefined): string {
 
 export function getAsset(key: string | undefined): CatalogAsset | undefined {
   if (!key) return undefined;
-  return ASSETS[key];
+  return CUSTOM_ASSETS[key] || ASSETS[key];
 }
 
 export function getPreset(id: string): Preset | undefined {

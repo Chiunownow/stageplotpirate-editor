@@ -142,7 +142,7 @@
           },
           "asset": {
             "type": "string",
-            "description": "image 专用：素材键，如 singer/singer.png"
+            "description": "image 专用：素材键，如 singer/singer.png 或本机上传的 custom/img_*"
           },
           "title": {
             "type": "string"

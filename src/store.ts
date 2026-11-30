@@ -3,9 +3,11 @@ import type {
   AlignMode,
   Item,
   OrderMode,
+  SavedPreset,
   SelectMode,
   StageDocument,
   Tool,
+  UploadedAsset,
   View,
 } from './types';
 import {
@@ -33,7 +35,15 @@ import {
   scaleItemsInBounds,
   uid,
 } from './lib/geometry';
-import { ASSETS, getPreset } from './lib/catalog';
+import { getAsset, getPreset, registerCustomAsset, registerCustomAssets, unregisterCustomAsset } from './lib/catalog';
+import {
+  loadLibrary,
+  putCustomAsset,
+  putCustomPreset,
+  removeCustomAsset,
+  removeCustomPreset,
+} from './lib/library';
+import { MAX_UPLOAD_FILES, readUploadFile, renderPresetPreview } from './lib/uploads';
 
 export type LeftTab = 'assets' | 'layers';
 export type MobileSheet = 'assets' | 'layers' | 'props' | 'menu' | 'actions' | null;
@@ -94,6 +104,11 @@ export interface EditorState {
   assetCategory: string | null;
   categoryOpen: Record<string, boolean>;
   recentAssets: string[];
+  customAssets: Record<string, UploadedAsset>;
+  customPresets: SavedPreset[];
+  libraryReady: boolean;
+  libraryRev: number;
+  presetDialogOpen: boolean;
   editing: EditingState | null;
   contextMenu: ContextMenuState | null;
   exportOpen: boolean;
@@ -171,6 +186,13 @@ export interface EditorState {
   setAssetCategory: (id: string | null) => void;
   toggleCategory: (id: string) => void;
   addRecentAsset: (key: string) => void;
+  hydrateLibrary: () => Promise<void>;
+  importAssets: (files: File[], opts?: { point?: { x: number; y: number } }) => Promise<UploadedAsset[]>;
+  deleteCustomAsset: (key: string) => Promise<boolean>;
+  saveSelectionAsPreset: (name: string) => Promise<SavedPreset | null>;
+  deleteCustomPreset: (id: string) => Promise<boolean>;
+  openPresetDialog: () => void;
+  closePresetDialog: () => void;
   startEditing: (id: string, kind: 'label' | 'text') => void;
   stopEditing: () => void;
   setContextMenu: (menu: ContextMenuState | null) => void;
@@ -228,6 +250,37 @@ function remapClones(items: Item[], dx = 0, dy = 0): Item[] {
   });
 }
 
+function cloneItem(item: Item): Item {
+  return JSON.parse(JSON.stringify(item)) as Item;
+}
+
+function scalePresetTemplate(template: Item, scale: number, originX: number, originY: number, groupId: string | null): Item {
+  const clone = cloneItem(template);
+  clone.id = uid(clone.type.slice(0, 3));
+  clone.groupId = groupId;
+  clone.locked = false;
+  clone.visible = true;
+  clone.label = { ...clone.label, size: Math.max(4, clone.label.size * scale) };
+  if (clone.type === 'line') {
+    clone.x1 = originX + clone.x1 * scale;
+    clone.y1 = originY + clone.y1 * scale;
+    clone.x2 = originX + clone.x2 * scale;
+    clone.y2 = originY + clone.y2 * scale;
+    clone.strokeWidth = Math.max(0.5, clone.strokeWidth * scale);
+    return clone;
+  }
+  clone.x = originX + clone.x * scale;
+  clone.y = originY + clone.y * scale;
+  clone.w = Math.max(1, clone.w * scale);
+  clone.h = Math.max(1, clone.h * scale);
+  if (clone.type === 'text') clone.fontSize = Math.max(4, clone.fontSize * scale);
+  if (clone.type === 'rect' || clone.type === 'ellipse') {
+    clone.strokeWidth = Math.max(0, clone.strokeWidth * scale);
+    clone.radius = Math.max(0, clone.radius * scale);
+  }
+  return clone;
+}
+
 function reorderItems(items: Item[], ids: string[], mode: OrderMode): Item[] {
   const set = new Set(ids);
   if (!set.size) return items;
@@ -260,7 +313,7 @@ function loadRecent(): string[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((k) => typeof k === 'string' && ASSETS[k]).slice(0, 16);
+    return parsed.filter((k) => typeof k === 'string').slice(0, 16);
   } catch {
     return [];
   }
@@ -330,6 +383,11 @@ export const useEditor = create<EditorState>((set, get) => ({
   assetCategory: null,
   categoryOpen: loadCategoryOpen(),
   recentAssets: loadRecent(),
+  customAssets: {},
+  customPresets: [],
+  libraryReady: false,
+  libraryRev: 0,
+  presetDialogOpen: false,
   editing: null,
   contextMenu: null,
   exportOpen: false,
@@ -507,7 +565,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   addAssetAt: (assetKey, point, opts = {}) => {
-    const asset = ASSETS[assetKey];
+    const asset = getAsset(assetKey);
     if (!asset) return null;
     const scale = opts.scale ?? 1;
     const w = asset.w * scale;
@@ -521,6 +579,17 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   addPresetAt: (presetId, point, opts = {}) => {
+    const custom = get().customPresets.find((p) => p.id === presetId);
+    if (custom) {
+      if (!custom.items.length) return null;
+      const scale = opts.scale ?? 1;
+      const groupId = opts.grouped === false ? null : uid('grp');
+      const originX = opts.centered === false ? point.x : point.x - (custom.w * scale) / 2;
+      const originY = opts.centered === false ? point.y : point.y - (custom.h * scale) / 2;
+      const items = custom.items.map((item) => scalePresetTemplate(item, scale, originX, originY, groupId));
+      get().addItems(items, { select: true });
+      return items.map((i) => i.id);
+    }
     const preset = getPreset(presetId);
     if (!preset) return null;
     const scale = opts.scale ?? 1;
@@ -578,7 +647,7 @@ export const useEditor = create<EditorState>((set, get) => ({
           merged.label = { ...item.label, ...(patch.label as object) };
         }
         if (typeof patch.asset === 'string') {
-          const asset = ASSETS[patch.asset];
+          const asset = getAsset(patch.asset);
           if (asset) {
             merged.title = typeof patch.title === 'string' ? patch.title : asset.title;
             merged.src = undefined;
@@ -901,8 +970,156 @@ export const useEditor = create<EditorState>((set, get) => ({
     saveCategoryOpen(next);
   },
 
+  hydrateLibrary: async () => {
+    try {
+      const library = await loadLibrary();
+      registerCustomAssets(library.assets);
+      const customAssets: Record<string, UploadedAsset> = {};
+      for (const asset of library.assets) customAssets[asset.key] = asset;
+      set({
+        customAssets,
+        customPresets: library.presets,
+        libraryReady: true,
+        libraryRev: get().libraryRev + 1,
+      });
+    } catch (error) {
+      set({ libraryReady: true, libraryRev: get().libraryRev + 1 });
+      get().showToast(
+        `本地素材库不可用：${error instanceof Error ? error.message : String(error)}`,
+        { tone: 'error', duration: 5000 },
+      );
+    }
+  },
+
+  importAssets: async (files, opts = {}) => {
+    const list = Array.from(files).filter(Boolean).slice(0, MAX_UPLOAD_FILES);
+    if (!list.length) return [];
+    const created: UploadedAsset[] = [];
+    const errors: string[] = [];
+    for (const file of list) {
+      try {
+        const asset = await readUploadFile(file);
+        await putCustomAsset(asset);
+        registerCustomAsset(asset);
+        created.push(asset);
+      } catch (error) {
+        errors.push(error instanceof Error ? error.message : String(error));
+      }
+    }
+    if (created.length) {
+      const customAssets = { ...get().customAssets };
+      for (const asset of created) customAssets[asset.key] = asset;
+      set({ customAssets, libraryRev: get().libraryRev + 1 });
+      if (opts.point) {
+        const point = opts.point;
+        const items = created.map((asset, index) => {
+          const cols = Math.min(4, created.length);
+          const dx = (index % cols) * 28;
+          const dy = Math.floor(index / cols) * 28;
+          return createImageItem(asset.key, {
+            x: point.x - asset.w / 2 + dx,
+            y: point.y - asset.h / 2 + dy,
+          });
+        });
+        get().addItems(items, { select: true });
+        for (const asset of created) get().addRecentAsset(asset.key);
+      }
+      get().showToast(
+        created.length === 1 ? `已上传素材「${created[0].title}」` : `已上传 ${created.length} 个素材`,
+        { tone: 'success' },
+      );
+    }
+    if (errors.length) {
+      get().showToast(
+        errors.length === 1 ? errors[0] : `${errors.length} 个文件未上传：${errors[0]}`,
+        { tone: 'error', duration: 6000 },
+      );
+    }
+    return created;
+  },
+
+  deleteCustomAsset: async (key) => {
+    if (!get().customAssets[key]) return false;
+    try {
+      await removeCustomAsset(key);
+    } catch (error) {
+      get().showToast(`删除失败：${error instanceof Error ? error.message : String(error)}`, { tone: 'error' });
+      return false;
+    }
+    unregisterCustomAsset(key);
+    const customAssets = { ...get().customAssets };
+    delete customAssets[key];
+    const recentAssets = get().recentAssets.filter((k) => k !== key);
+    set({ customAssets, recentAssets, libraryRev: get().libraryRev + 1 });
+    saveRecent(recentAssets);
+    get().showToast('已删除自定义素材', { tone: 'success' });
+    return true;
+  },
+
+  saveSelectionAsPreset: async (name) => {
+    const { doc, selection } = get();
+    const selected = doc.items.filter((item) => item.visible && (selection.length ? selection.includes(item.id) : true));
+    if (!selected.length) {
+      get().showToast('没有可保存的对象', { tone: 'error' });
+      return null;
+    }
+    const bounds = getItemsBounds(selected);
+    if (!bounds) return null;
+    const templates = selected.map((item) => {
+      const clone = cloneItem(item);
+      clone.id = uid(clone.type.slice(0, 3));
+      clone.groupId = null;
+      clone.locked = false;
+      clone.visible = true;
+      return moveItemBy(clone, -bounds.x, -bounds.y);
+    });
+    let preview = '';
+    try {
+      preview = await renderPresetPreview(templates, bounds.w, bounds.h);
+    } catch {
+      /* preview is optional */
+    }
+    const preset: SavedPreset = {
+      id: uid('preset'),
+      name: (name.trim() || '未命名预设').slice(0, 40),
+      w: Math.max(1, round(bounds.w)),
+      h: Math.max(1, round(bounds.h)),
+      preview,
+      items: templates,
+      createdAt: new Date().toISOString(),
+    };
+    try {
+      await putCustomPreset(preset);
+    } catch (error) {
+      get().showToast(
+        `保存预设失败：${error instanceof Error ? error.message : String(error)}`,
+        { tone: 'error', duration: 5000 },
+      );
+      return null;
+    }
+    set({ customPresets: [preset, ...get().customPresets], presetDialogOpen: false });
+    get().showToast(`已保存预设「${preset.name}」`, { tone: 'success' });
+    return preset;
+  },
+
+  deleteCustomPreset: async (id) => {
+    try {
+      await removeCustomPreset(id);
+    } catch (error) {
+      get().showToast(`删除失败：${error instanceof Error ? error.message : String(error)}`, { tone: 'error' });
+      return false;
+    }
+    set({ customPresets: get().customPresets.filter((p) => p.id !== id) });
+    get().showToast('已删除自定义预设', { tone: 'success' });
+    return true;
+  },
+
+  openPresetDialog: () => set({ presetDialogOpen: true, mobileSheet: null, contextMenu: null }),
+
+  closePresetDialog: () => set({ presetDialogOpen: false }),
+
   addRecentAsset: (key) => {
-    if (!ASSETS[key]) return;
+    if (!getAsset(key)) return;
     const next = [key, ...get().recentAssets.filter((k) => k !== key)].slice(0, 16);
     set({ recentAssets: next });
     saveRecent(next);

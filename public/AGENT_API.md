@@ -102,15 +102,24 @@ interface StageDocument {
 | `StagePlot.getState()` | 文档 + 选区 + 视图 + 工具 + 撤销状态 | `{ doc, selection, view, tool, canUndo, canRedo, committedRev }` |
 | `StagePlot.getSelection()` | 当前选中的对象 | `Item[]` |
 | `StagePlot.setSelection(ids, { expandGroups = true })` | 设置选区 | `string[]` |
-| `StagePlot.listCategories()` | 33 个素材分类 | `{ id, name, nameZh, count }[]` |
-| `StagePlot.listAssets(query?, category?, limit = 80)` | 搜索素材（limit 上限 500） | `{ key, title, category, categoryZh, w, h, src, thumb }[]` |
+| `StagePlot.listCategories()` | 33 个素材分类；上传过自定义素材时额外包含 `custom` | `{ id, name, nameZh, count }[]` |
+| `StagePlot.listAssets(query?, category?, limit = 80)` | 搜索素材（limit 上限 500），自定义素材排在最前 | `{ key, title, category, categoryZh, w, h, src, thumb }[]` |
 | `StagePlot.getAsset(key)` | 单个素材信息（含 `url / thumbUrl`） | `object \| null` |
-| `StagePlot.listPresets()` | 5 套预设组合 | `{ id, name, nameZh, w, h, preview, previewUrl, itemCount }[]` |
+| `StagePlot.listPresets()` | 5 套内置预设 + 本机自定义预设 | `{ id, name, nameZh, w, h, preview, previewUrl, itemCount | custom }[]` |
 
 素材库共 **33 类 / 1889 个**灰度素材，键形如 `singer/singer.png`、`drum/drummat.png`。
 搜索支持英文关键词（`singer`、`drum`、`mic`、`wedge`、`DI`、`keyboard`…），也支持分类 id。
 
 预设 id：`drum-kit-setup`、`keyboard-setup`、`bass-setup`、`electric-guitar-setup`、`choir-setup`。
+
+### 自定义素材与预设（本机）
+
+用户在界面中上传的图片保存在浏览器 IndexedDB，素材键为 `custom/img_*`，文档里只记录键；
+同一浏览器再次打开时会自动恢复。`listAssets` / `getAsset` / `addAsset` 均支持这些键。
+删除自定义素材后，文档中引用它的图片会显示为“缺少素材”，但不会破坏文档。
+
+自定义预设由 `listPresets()` 返回，带 `custom: true`，id 形如 `preset_*`，可直接用于 `addPreset`。
+预设和素材一样保存在本机浏览器，不随 JSON 文档或线上部署同步。
 
 ---
 

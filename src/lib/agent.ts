@@ -14,6 +14,7 @@ import {
   assetHref,
   getAsset,
   getPreset,
+  listCustomAssets,
   searchAssets,
 } from './catalog';
 import {
@@ -223,7 +224,7 @@ function execOp(raw: AgentOp): Record<string, unknown> {
   switch (name) {
     case 'addAsset': {
       const key = str(raw.asset ?? raw.key, '');
-      const asset = ASSETS[key];
+      const asset = getAsset(key);
       if (!asset) throw new Error(`未知素材键「${key}」，可用 listAssets(query) 搜索`);
       const scale = num(raw.scale, 1);
       const w = num(raw.w, asset.w * scale);
@@ -245,8 +246,8 @@ function execOp(raw: AgentOp): Record<string, unknown> {
 
     case 'addPreset': {
       const presetId = str(raw.preset ?? raw.id, '');
-      const preset = getPreset(presetId);
-      if (!preset) throw new Error(`未知预设「${presetId}」，可用 listPresets() 查询`);
+      const exists = !!getPreset(presetId) || st.customPresets.some((p) => p.id === presetId);
+      if (!exists) throw new Error(`未知预设「${presetId}」，可用 listPresets() 查询`);
       const page = st.doc.page;
       const ids = st.addPresetAt(
         presetId,
@@ -615,12 +616,16 @@ const TOOL_DEFINITIONS: Array<Record<string, unknown>> = [
   },
   {
     name: 'stageplot_list_assets',
-    description: '搜索 StagePlotPirate 素材库（1889 个素材）。query 支持英文关键词，如 singer、drum、mic、wedge、DI、keyboard。',
+    description:
+      '搜索 StagePlotPirate 素材库（1889 个素材）。query 支持英文关键词，如 singer、drum、mic、wedge、DI、keyboard。用户上传的自定义素材（键以 custom/ 开头）也会一起返回。',
     input_schema: {
       type: 'object',
       properties: {
         query: { type: 'string', description: '搜索关键词，可留空' },
-        category: { type: 'string', description: '分类 id，如 drum-kit、microphone-stands' },
+        category: {
+          type: 'string',
+          description: '分类 id，如 drum-kit、microphone-stands、custom（本机上传素材）',
+        },
         limit: { type: 'number', description: '返回条数，默认 80' },
       },
     },
@@ -761,24 +766,45 @@ function createApi(): StagePlotApi {
     },
 
     listCategories() {
-      return CATEGORIES.map((c) => ({ id: c.id, name: c.name, nameZh: c.nameZh, count: c.items.length }));
+      const custom = listCustomAssets();
+      const categories = CATEGORIES.map((c) => ({ id: c.id, name: c.name, nameZh: c.nameZh, count: c.items.length }));
+      if (custom.length) categories.unshift({ id: 'custom', name: 'Custom', nameZh: '我的素材', count: custom.length });
+      return categories;
     },
 
     listAssets(query = '', category = null, limit = 80) {
       const max = Math.max(1, Math.min(500, Math.round(limit)));
-      if (query.trim()) {
-        return searchAssets(query, { category, limit: max }).map((r) => ({
-          key: r.asset.key,
-          title: r.item.title,
-          category: r.category.id,
-          categoryZh: r.category.nameZh,
-          w: r.asset.w,
-          h: r.asset.h,
-          src: r.asset.src,
-          thumb: r.asset.thumb,
+      const q = query.trim().toLowerCase();
+      const custom = listCustomAssets()
+        .filter((a) => (!category || category === 'custom') && (!q || `${a.title} ${a.key}`.toLowerCase().includes(q)))
+        .slice(0, max)
+        .map((a) => ({
+          key: a.key,
+          title: a.title,
+          category: 'custom',
+          categoryZh: '我的素材',
+          w: a.w,
+          h: a.h,
+          thumb: a.thumb,
+          custom: true,
         }));
+      if (category === 'custom') return custom;
+      if (q) {
+        return [
+          ...custom,
+          ...searchAssets(query, { category, limit: max }).map((r) => ({
+            key: r.asset.key,
+            title: r.item.title,
+            category: r.category.id,
+            categoryZh: r.category.nameZh,
+            w: r.asset.w,
+            h: r.asset.h,
+            src: r.asset.src,
+            thumb: r.asset.thumb,
+          })),
+        ].slice(0, max);
       }
-      const out: Array<Record<string, unknown>> = [];
+      const out: Array<Record<string, unknown>> = [...custom];
       const seen = new Set<string>();
       for (const cat of CATEGORIES) {
         if (category && cat.id !== category) continue;
@@ -800,7 +826,7 @@ function createApi(): StagePlotApi {
           if (out.length >= max) return out;
         }
       }
-      return out;
+      return out.slice(0, max);
     },
 
     getAsset(key) {
@@ -810,16 +836,29 @@ function createApi(): StagePlotApi {
     },
 
     listPresets() {
-      return PRESETS.map((p) => ({
-        id: p.id,
-        name: p.name,
-        nameZh: p.nameZh,
-        w: p.w,
-        h: p.h,
-        preview: p.preview,
-        previewUrl: assetHref(p.preview),
-        itemCount: p.items.length,
-      }));
+      const st = useEditor.getState();
+      return [
+        ...st.customPresets.map((p) => ({
+          id: p.id,
+          name: p.name,
+          nameZh: p.name,
+          w: p.w,
+          h: p.h,
+          previewUrl: p.preview,
+          itemCount: p.items.length,
+          custom: true,
+        })),
+        ...PRESETS.map((p) => ({
+          id: p.id,
+          name: p.name,
+          nameZh: p.nameZh,
+          w: p.w,
+          h: p.h,
+          preview: p.preview,
+          previewUrl: assetHref(p.preview),
+          itemCount: p.items.length,
+        })),
+      ];
     },
 
     apply(ops, opts = {}) {
@@ -1170,6 +1209,7 @@ function buildAgentDescription(): string {
     '  getState()     -> {doc, selection, view, tool, canUndo, canRedo, committedRev}',
     '  getSelection() -> 当前选中对象数组',
     '  listCategories() / listAssets(query?, category?, limit?) / getAsset(key) / listPresets()',
+    '  注：用户上传的自定义素材键以 custom/ 开头，本机自定义预设带 custom:true，均可直接用于 addAsset / addPreset。',
     '',
     '写入（每次调用默认形成一步撤销）：',
     '  apply(ops, {atomic:true})  原子执行操作数组，失败自动回滚',
@@ -1209,6 +1249,7 @@ function buildAgentPrompt(): string {
     '标准工作流程：',
     '1. const doc = StagePlot.getDocument() 了解页面尺寸和已有对象（坐标原点在页面左上角，单位为像素）。',
     '2. 用 StagePlot.listAssets("drum") / listAssets("singer") 搜索素材键；用 StagePlot.listPresets() 查看整套预设。',
+    '   用户上传的自定义素材（custom/ 开头）与自定义预设（custom:true）也在列表中，可直接使用。',
     '3. 用 StagePlot.apply([...ops]) 一次性完成修改（整组合并为一步撤销，失败自动回滚）。',
     '4. 用 StagePlot.exportPNG({download:true}) 或 StagePlot.exportPDF({download:true}) 导出文件。',
     '',

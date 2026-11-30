@@ -10,7 +10,7 @@
   },
   {
     "name": "stageplot_list_assets",
-    "description": "搜索 StagePlotPirate 素材库（1889 个素材）。query 支持英文关键词，如 singer、drum、mic、wedge、DI、keyboard。",
+    "description": "搜索 StagePlotPirate 素材库（1889 个素材）。query 支持英文关键词，如 singer、drum、mic、wedge、DI、keyboard。用户上传的自定义素材（键以 custom/ 开头）也会一起返回。",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -20,7 +20,7 @@
         },
         "category": {
           "type": "string",
-          "description": "分类 id，如 drum-kit、microphone-stands"
+          "description": "分类 id，如 drum-kit、microphone-stands、custom（本机上传素材）"
         },
         "limit": {
           "type": "number",

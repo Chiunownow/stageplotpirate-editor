@@ -14,6 +14,7 @@ import { ExportDialog } from './components/ExportDialog';
 import { AgentDialog } from './components/AgentDialog';
 import { HelpDialog } from './components/HelpDialog';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { PresetDialog } from './components/PresetDialog';
 import { Toasts } from './components/Toasts';
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
 
   useEffect(() => {
     installAgentApi();
+    void useEditor.getState().hydrateLibrary();
   }, []);
 
   useEffect(() => {
@@ -102,6 +104,7 @@ export default function App() {
       <AgentDialog />
       <HelpDialog />
       <ConfirmDialog />
+      <PresetDialog />
       <Toasts />
     </div>
   );

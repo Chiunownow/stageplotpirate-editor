@@ -81,6 +81,7 @@ export function TopBar() {
   const pastCount = useEditor((s) => s.past.length);
   const futureCount = useEditor((s) => s.future.length);
   const clipboardReady = useEditor((s) => s.clipboardReady);
+  const customAssetCount = useEditor((s) => Object.keys(s.customAssets).length);
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
 
@@ -375,7 +376,7 @@ export function TopBar() {
         onChange={onOpenFile}
       />
       <span className="sr-only" aria-live="polite">
-        {doc.items.length} 个对象 · {ASSETS ? Object.keys(ASSETS).length : 0} 个可用素材
+        {doc.items.length} 个对象 · {Object.keys(ASSETS).length + customAssetCount} 个可用素材
       </span>
     </header>
   );

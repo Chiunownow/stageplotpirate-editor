@@ -47,6 +47,7 @@ export function MobileDock() {
 function AddSheet() {
   const st = () => useEditor.getState();
   const close = () => st().setMobileSheet(null);
+  const customPresets = useEditor((s) => s.customPresets);
 
   const addText = () => {
     st().addTextAt(viewportCenterWorld(), '文字', { edit: true });
@@ -66,6 +67,10 @@ function AddSheet() {
     st().addPresetAt(id, viewportCenterWorld());
     close();
     st().showToast('已添加预设组合', { tone: 'success' });
+  };
+  const savePreset = () => {
+    close();
+    st().openPresetDialog();
   };
 
   return (
@@ -105,7 +110,35 @@ function AddSheet() {
       </div>
 
       <div className="strip-head">
-        <span>舞台预设</span>
+        <span>我的预设</span>
+        <button type="button" className="strip-action" onClick={savePreset}>
+          <Icon name="plus" size={13} />
+          保存当前
+        </button>
+      </div>
+      {customPresets.length ? (
+        <div className="preset-strip">
+          {customPresets.map((p) => (
+            <button key={p.id} type="button" className="preset-card custom" onClick={() => addPreset(p.id)}>
+              {p.preview ? (
+                <img src={p.preview} alt="" loading="lazy" draggable={false} />
+              ) : (
+                <span className="preset-fallback">
+                  <Icon name="preset" size={20} />
+                </span>
+              )}
+              <span>{p.name}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="preset-empty">
+          <span>选择对象后点「保存当前」，创建自己的舞台预设。</span>
+        </div>
+      )}
+
+      <div className="strip-head">
+        <span>内置预设</span>
         <span className="muted">点击添加到画布中央</span>
       </div>
       <div className="preset-strip">

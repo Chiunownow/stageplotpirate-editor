@@ -1,19 +1,22 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useEditor } from '../store';
 import {
-  ASSETS,
   CATEGORIES,
   PRESETS,
   assetHref,
+  getAsset,
   searchAssets,
+  type CatalogAsset,
   type CatalogCategory,
   type CatalogItem,
   type Preset,
 } from '../lib/catalog';
 import { useIsMobile } from '../lib/hooks';
-import type { Item, Point } from '../types';
+import type { Item, Point, SavedPreset, UploadedAsset } from '../types';
 import { Icon, type IconName } from './Icons';
 import { IconButton } from './ui';
+
+const UPLOAD_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.svg,.avif,.bmp';
 
 export function viewportCenterWorld(): Point {
   const st = useEditor.getState();
@@ -73,6 +76,138 @@ function PresetCard({ preset }: { preset: Preset }) {
   );
 }
 
+function CustomPresetCard({ preset }: { preset: SavedPreset }) {
+  const st = () => useEditor.getState();
+  const remove = () => {
+    st().confirm({
+      title: '删除这个预设？',
+      message: `「${preset.name}」将从本机预设库移除，已放在画布上的对象不受影响。`,
+      confirmLabel: '删除',
+      danger: true,
+      onConfirm: () => void st().deleteCustomPreset(preset.id),
+    });
+  };
+  return (
+    <div className="preset-card-wrap">
+      <button
+        type="button"
+        className="preset-card custom"
+        title={`${preset.name} · 点击添加，拖拽到画布`}
+        draggable
+        onDragStart={(e) => {
+          e.dataTransfer.setData('application/x-stageplot-preset', preset.id);
+          e.dataTransfer.effectAllowed = 'copy';
+        }}
+        onClick={() => addPresetToCenter(preset.id)}
+      >
+        {preset.preview ? (
+          <img src={preset.preview} alt="" loading="lazy" decoding="async" draggable={false} />
+        ) : (
+          <span className="preset-fallback">
+            <Icon name="preset" size={22} />
+          </span>
+        )}
+        <span>{preset.name}</span>
+      </button>
+      <button type="button" className="preset-del" title="删除预设" aria-label="删除预设" onClick={remove}>
+        <Icon name="close" size={11} />
+      </button>
+    </div>
+  );
+}
+
+function CustomAssetCell({ asset }: { asset: UploadedAsset }) {
+  const entry: CatalogItem = {
+    id: asset.key,
+    asset: asset.key,
+    title: asset.title,
+    w: asset.w,
+    h: asset.h,
+    thumb: asset.thumb,
+  };
+  const st = () => useEditor.getState();
+  const remove = () => {
+    const used = st().doc.items.filter((item) => item.type === 'image' && item.asset === asset.key).length;
+    const presetUses = st().customPresets.filter((p) => p.items.some((item) => item.type === 'image' && item.asset === asset.key)).length;
+    const detail = [
+      used ? `画布上 ${used} 个对象` : '',
+      presetUses ? `${presetUses} 个自定义预设` : '',
+    ].filter(Boolean).join('、');
+    st().confirm({
+      title: '删除自定义素材？',
+      message: detail
+        ? `「${asset.title}」仍被${detail}引用，删除后这些位置会显示为缺少素材。`
+        : `「${asset.title}」将从本机素材库移除。`,
+      confirmLabel: '删除',
+      danger: true,
+      onConfirm: () => void st().deleteCustomAsset(asset.key),
+    });
+  };
+  return (
+    <div className="asset-cell-wrap">
+      <AssetCell entry={entry} />
+      <button type="button" className="cell-del" title="删除素材" aria-label="删除素材" onClick={remove}>
+        <Icon name="close" size={10} />
+      </button>
+    </div>
+  );
+}
+
+function UploadRow({ compact }: { compact?: boolean }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const onFiles = (files: FileList | null) => {
+    if (!files?.length) return;
+    void useEditor.getState().importAssets(Array.from(files));
+  };
+  return (
+    <div className={`upload-row${compact ? ' compact' : ''}`}>
+      <button type="button" className="upload-btn" onClick={() => inputRef.current?.click()}>
+        <Icon name="upload" size={15} />
+        <span>上传素材</span>
+      </button>
+      <span className="upload-hint">PNG / JPG / WebP / GIF / SVG，图片仅存本机</span>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={UPLOAD_ACCEPT}
+        multiple
+        hidden
+        onChange={(e) => {
+          onFiles(e.target.files);
+          e.target.value = '';
+        }}
+      />
+    </div>
+  );
+}
+
+function SavedPresetsStrip() {
+  const customPresets = useEditor((s) => s.customPresets);
+  const openPresetDialog = useEditor((s) => s.openPresetDialog);
+  return (
+    <>
+      <div className="strip-head">
+        <span>我的预设</span>
+        <button type="button" className="strip-action" onClick={openPresetDialog}>
+          <Icon name="plus" size={13} />
+          保存当前
+        </button>
+      </div>
+      {customPresets.length ? (
+        <div className="preset-strip">
+          {customPresets.map((preset) => (
+            <CustomPresetCard key={preset.id} preset={preset} />
+          ))}
+        </div>
+      ) : (
+        <div className="preset-empty">
+          <span>选择画布对象后点「保存当前」，即可创建自己的舞台预设。</span>
+        </div>
+      )}
+    </>
+  );
+}
+
 function CategorySection({ category }: { category: CatalogCategory }) {
   const openMap = useEditor((s) => s.categoryOpen);
   const toggle = useEditor((s) => s.toggleCategory);
@@ -100,18 +235,27 @@ function AssetsPanel() {
   const query = useEditor((s) => s.assetQuery);
   const setQuery = useEditor((s) => s.setAssetQuery);
   const recent = useEditor((s) => s.recentAssets);
+  const customMap = useEditor((s) => s.customAssets);
 
-  const results = useMemo(() => {
-    if (!query.trim()) return null;
-    return searchAssets(query, { limit: 160 });
-  }, [query]);
+  const customAssets = useMemo(
+    () => Object.values(customMap).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    [customMap],
+  );
+
+  const q = query.trim().toLowerCase();
+  const results = useMemo(() => (q ? searchAssets(query, { limit: 160 }) : null), [query, q]);
+  const customMatches = useMemo(
+    () => (q ? customAssets.filter((a) => `${a.title} ${a.key}`.toLowerCase().includes(q)) : []),
+    [q, customAssets],
+  );
+  const total = (results?.length || 0) + customMatches.length;
 
   const recentItems = recent
     .map((key) => {
-      const asset = ASSETS[key];
+      const asset = getAsset(key);
       return asset ? { key, asset } : null;
     })
-    .filter((v): v is { key: string; asset: (typeof ASSETS)[string] } => !!v);
+    .filter((v): v is { key: string; asset: CatalogAsset } => !!v);
 
   return (
     <div className="assets-panel">
@@ -128,26 +272,52 @@ function AssetsPanel() {
         </div>
       </div>
 
-      {results ? (
+      {q ? (
         <div className="search-results">
           <div className="strip-head">
             <span>搜索结果</span>
-            <span className="muted">{results.length} 项</span>
+            <span className="muted">{total} 项</span>
           </div>
-          {results.length ? (
+          {customMatches.length ? (
+            <>
+              <div className="sub-head">我的素材</div>
+              <div className="asset-grid">
+                {customMatches.map((asset) => (
+                  <CustomAssetCell key={asset.key} asset={asset} />
+                ))}
+              </div>
+            </>
+          ) : null}
+          {results?.length ? (
             <div className="asset-grid">
               {results.map((r) => (
                 <AssetCell key={r.item.id} entry={r.item} />
               ))}
             </div>
-          ) : (
+          ) : null}
+          {!total ? (
             <div className="empty-note">未找到匹配素材，试试英文关键词（如 mic、wedge、drum）。</div>
-          )}
+          ) : null}
         </div>
       ) : (
         <>
           <div className="strip-head">
-            <span>舞台预设</span>
+            <span>我的素材</span>
+            <span className="muted">{customAssets.length ? `${customAssets.length} 个 · 本机` : '上传到本机'}</span>
+          </div>
+          <UploadRow />
+          {customAssets.length ? (
+            <div className="asset-grid custom-grid">
+              {customAssets.map((asset) => (
+                <CustomAssetCell key={asset.key} asset={asset} />
+              ))}
+            </div>
+          ) : null}
+
+          <SavedPresetsStrip />
+
+          <div className="strip-head">
+            <span>内置预设</span>
             <span className="muted">一键组合</span>
           </div>
           <div className="preset-strip">
@@ -193,7 +363,7 @@ function AssetsPanel() {
           </div>
         </>
       )}
-      <div className="panel-hint">点击添加到画布中央 · 拖拽可精确放置</div>
+      <div className="panel-hint">点击添加到画布中央 · 拖拽可精确放置 · 也可拖入图片文件</div>
     </div>
   );
 }
@@ -223,6 +393,7 @@ function itemIcon(item: Item): IconName {
 function LayersPanel() {
   const doc = useEditor((s) => s.doc);
   const selection = useEditor((s) => s.selection);
+  useEditor((s) => s.libraryRev);
   const items = useMemo(() => [...doc.items].reverse(), [doc.items]);
   const st = () => useEditor.getState();
 
@@ -239,7 +410,7 @@ function LayersPanel() {
       <div className="layer-list">
         {items.map((item) => {
           const sel = selection.includes(item.id);
-          const asset = item.type === 'image' ? ASSETS[item.asset] : undefined;
+          const asset = item.type === 'image' ? getAsset(item.asset) : undefined;
           return (
             <div
               key={item.id}

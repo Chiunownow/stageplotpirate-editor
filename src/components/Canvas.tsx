@@ -154,6 +154,7 @@ interface LongPressState {
 
 export function Canvas() {
   const doc = useEditor((s) => s.doc);
+  const libraryRev = useEditor((s) => s.libraryRev);
   const view = useEditor((s) => s.view);
   const viewport = useEditor((s) => s.viewport);
   const tool = useEditor((s) => s.tool);
@@ -831,18 +832,29 @@ export function Canvas() {
   /* drag & drop from asset panel                                      */
   /* ---------------------------------------------------------------- */
   const onDragOver = (e: React.DragEvent) => {
-    if (e.dataTransfer.types.includes('application/x-stageplot-asset') || e.dataTransfer.types.includes('application/x-stageplot-preset')) {
+    const hasFiles = Array.from(e.dataTransfer.types).includes('Files');
+    if (
+      hasFiles ||
+      e.dataTransfer.types.includes('application/x-stageplot-asset') ||
+      e.dataTransfer.types.includes('application/x-stageplot-preset')
+    ) {
       e.preventDefault();
       e.dataTransfer.dropEffect = 'copy';
     }
   };
   const onDrop = (e: React.DragEvent) => {
+    const files = Array.from(e.dataTransfer.files || []);
+    const p = worldAt(e.clientX, e.clientY);
+    const st = useEditor.getState();
+    if (files.length) {
+      e.preventDefault();
+      void st.importAssets(files, { point: p });
+      return;
+    }
     const asset = e.dataTransfer.getData('application/x-stageplot-asset');
     const preset = e.dataTransfer.getData('application/x-stageplot-preset');
     if (!asset && !preset) return;
     e.preventDefault();
-    const p = worldAt(e.clientX, e.clientY);
-    const st = useEditor.getState();
     if (asset) {
       st.addAssetAt(asset, p);
       st.showToast('已添加素材', { tone: 'success' });
@@ -955,7 +967,7 @@ export function Canvas() {
             />
           ) : null}
           <g clipPath="url(#sp-page-clip)">
-            <SceneView items={doc.items} />
+            <SceneView key={`library-${libraryRev}`} items={doc.items} />
           </g>
           <rect
             className="page-border"
