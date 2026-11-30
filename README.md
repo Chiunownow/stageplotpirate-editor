@@ -42,6 +42,13 @@ npm run serve        # 本地静态预览 dist/，默认 http://localhost:4173
 node serve.mjs 8080 dist
 ```
 
+素材库可由脚本从 [StagePlotPirate](https://github.com/Chiunownow/StagePlotPirate) 重新生成（需要 Python 3 + Pillow）：
+
+```bash
+git clone --depth 1 https://github.com/Chiunownow/StagePlotPirate ../StagePlotPirate
+python3 scripts/build_assets.py --repo ../StagePlotPirate --app .
+```
+
 ## 部署
 
 ### Cloudflare Pages
