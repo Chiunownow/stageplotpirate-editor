@@ -1,0 +1,318 @@
+[
+  {
+    "id": "keyboard-setup",
+    "name": "Keyboard Setup",
+    "nameZh": "键盘位预设",
+    "w": 143,
+    "h": 158,
+    "items": [
+      {
+        "asset": "seat/pianobench.png",
+        "x": 31.0,
+        "y": 3.0,
+        "w": 68.0,
+        "h": 39.0
+      },
+      {
+        "asset": "keyborad/NordStage88.png",
+        "x": 0.0,
+        "y": 54.0,
+        "w": 130.0,
+        "h": 53.0
+      },
+      {
+        "asset": "monitor/IEMwired.png",
+        "x": 103.0,
+        "y": 85.0,
+        "w": 35.0,
+        "h": 54.0
+      },
+      {
+        "asset": "device/stereoDI.png",
+        "x": 108.0,
+        "y": 5.0,
+        "w": 35.0,
+        "h": 53.0
+      },
+      {
+        "asset": "keyborad/keyboardist.png",
+        "x": 29.5,
+        "y": 0.0,
+        "w": 71.0,
+        "h": 67.0
+      },
+      {
+        "asset": "mic_stand/Left_Vocal.png",
+        "x": 3.0,
+        "y": 24.0,
+        "w": 60.0,
+        "h": 132.0
+      },
+      {
+        "asset": "monitor/Wedge.png",
+        "x": 45.0,
+        "y": 119.0,
+        "w": 40.0,
+        "h": 39.0
+      }
+    ],
+    "preview": "preset-previews/keyboard-setup.png"
+  },
+  {
+    "id": "electric-guitar-setup",
+    "name": "Electric Guitar Setup",
+    "nameZh": "电吉他位预设",
+    "w": 145.5,
+    "h": 257.5,
+    "items": [
+      {
+        "asset": "egt/marshall.png",
+        "x": 40.5,
+        "y": 0.0,
+        "w": 69.0,
+        "h": 61.0
+      },
+      {
+        "asset": "egt/eguitarist.png",
+        "x": 36.25,
+        "y": 101.0,
+        "w": 107.0,
+        "h": 78.0
+      },
+      {
+        "asset": "gt_stand/guitarstand.png",
+        "x": 0.0,
+        "y": 37.0,
+        "w": 50.0,
+        "h": 53.0
+      },
+      {
+        "asset": "mic_stand/K&Mstand.png",
+        "x": 47.75,
+        "y": 133.0,
+        "w": 50.0,
+        "h": 112.0
+      },
+      {
+        "asset": "monitor/Wedge.png",
+        "x": 28.25,
+        "y": 218.5,
+        "w": 40.0,
+        "h": 39.0
+      },
+      {
+        "asset": "monitor/IEMwired.png",
+        "x": 12.75,
+        "y": 141.0,
+        "w": 35.0,
+        "h": 54.0
+      },
+      {
+        "asset": "mic_stand/BoomLshortL.png",
+        "x": 80.5,
+        "y": 50.0,
+        "w": 65.0,
+        "h": 51.0
+      }
+    ],
+    "preview": "preset-previews/electric-guitar-setup.png"
+  },
+  {
+    "id": "drum-kit-setup",
+    "name": "Drum Kit Setup",
+    "nameZh": "鼓组预设",
+    "w": 363.3000000000002,
+    "h": 315,
+    "items": [
+      {
+        "asset": "drum/drummat.png",
+        "x": 0.0,
+        "y": 0.0,
+        "w": 360.79,
+        "h": 315.0
+      },
+      {
+        "asset": "drum/drumshield_two.png",
+        "x": 10.9,
+        "y": 100.5,
+        "w": 321.21,
+        "h": 160.0
+      },
+      {
+        "asset": "drum/ThreeToms.png",
+        "x": 62.5,
+        "y": 87.0,
+        "w": 198.0,
+        "h": 122.0
+      },
+      {
+        "asset": "drum/drummer.png",
+        "x": 150.9,
+        "y": 67.0,
+        "w": 59.0,
+        "h": 72.0
+      },
+      {
+        "asset": "monitor/Wedge.png",
+        "x": 32.5,
+        "y": 67.0,
+        "w": 40.0,
+        "h": 39.0
+      },
+      {
+        "asset": "monitor/IEMwired.png",
+        "x": 84.9,
+        "y": 33.0,
+        "w": 35.0,
+        "h": 54.0
+      },
+      {
+        "asset": "device/LaptopL.png",
+        "x": 264.3,
+        "y": 98.0,
+        "w": 38.0,
+        "h": 59.0
+      },
+      {
+        "asset": "device/DI.png",
+        "x": 264.3,
+        "y": 60.0,
+        "w": 29.0,
+        "h": 27.0
+      },
+      {
+        "asset": "device/stereoDI.png",
+        "x": 310.8,
+        "y": 60.0,
+        "w": 35.0,
+        "h": 53.0
+      }
+    ],
+    "preview": "preset-previews/drum-kit-setup.png"
+  },
+  {
+    "id": "bass-setup",
+    "name": "Bass Setup",
+    "nameZh": "贝斯位预设",
+    "w": 155.5,
+    "h": 288.5,
+    "items": [
+      {
+        "asset": "bass/eighttens.png",
+        "x": 35.5,
+        "y": 0.0,
+        "w": 75.0,
+        "h": 83.0
+      },
+      {
+        "asset": "gt_stand/guitarstand.png",
+        "x": 0.0,
+        "y": 61.0,
+        "w": 50.0,
+        "h": 53.0
+      },
+      {
+        "asset": "monitor/Wedge.png",
+        "x": 33.5,
+        "y": 249.5,
+        "w": 40.0,
+        "h": 39.0
+      },
+      {
+        "asset": "monitor/IEMwired.png",
+        "x": 15.5,
+        "y": 177.5,
+        "w": 35.0,
+        "h": 54.0
+      },
+      {
+        "asset": "bass/Beguitarist.png",
+        "x": 43.5,
+        "y": 125.5,
+        "w": 112.0,
+        "h": 66.0
+      },
+      {
+        "asset": "device/DI.png",
+        "x": 98.5,
+        "y": 87.0,
+        "w": 29.0,
+        "h": 27.0
+      },
+      {
+        "asset": "mic_stand/K&Mstand.png",
+        "x": 53.5,
+        "y": 165.5,
+        "w": 50.0,
+        "h": 112.0
+      }
+    ],
+    "preview": "preset-previews/bass-setup.png"
+  },
+  {
+    "id": "choir-setup",
+    "name": "Choir Setup",
+    "nameZh": "合唱预设",
+    "w": 182,
+    "h": 174.75,
+    "items": [
+      {
+        "asset": "artist/Girl.png",
+        "x": 68.0,
+        "y": 0.0,
+        "w": 80.0,
+        "h": 82.0
+      },
+      {
+        "asset": "artist/Man1.png",
+        "x": 0.0,
+        "y": 9.5,
+        "w": 49.0,
+        "h": 63.0
+      },
+      {
+        "asset": "mic_stand/Center_Vocal.png",
+        "x": 14.0,
+        "y": 47.0,
+        "w": 28.0,
+        "h": 100.0
+      },
+      {
+        "asset": "mic_stand/Center_Vocal.png",
+        "x": 94.0,
+        "y": 47.0,
+        "w": 28.0,
+        "h": 100.0
+      },
+      {
+        "asset": "monitor/IEMwired.png",
+        "x": 137.0,
+        "y": 55.0,
+        "w": 35.0,
+        "h": 54.0
+      },
+      {
+        "asset": "monitor/IEMwired.png",
+        "x": 42.0,
+        "y": 55.0,
+        "w": 35.0,
+        "h": 54.0
+      },
+      {
+        "asset": "music_stand/standw2lampsLA.png",
+        "x": 131.0,
+        "y": 116.75,
+        "w": 51.0,
+        "h": 58.0
+      },
+      {
+        "asset": "music_stand/standw2lampsLA.png",
+        "x": 40.0,
+        "y": 116.75,
+        "w": 51.0,
+        "h": 58.0
+      }
+    ],
+    "preview": "preset-previews/choir-setup.png"
+  }
+]

@@ -1,0 +1,159 @@
+[
+  {
+    "name": "stageplot_get_document",
+    "description": "读取当前舞台文档：页面尺寸、网格、全部对象（图片素材、文字、图形、连线、标签）。",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "stageplot_list_assets",
+    "description": "搜索 StagePlotPirate 素材库（1889 个素材）。query 支持英文关键词，如 singer、drum、mic、wedge、DI、keyboard。",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "搜索关键词，可留空"
+        },
+        "category": {
+          "type": "string",
+          "description": "分类 id，如 drum-kit、microphone-stands"
+        },
+        "limit": {
+          "type": "number",
+          "description": "返回条数，默认 80"
+        }
+      }
+    }
+  },
+  {
+    "name": "stageplot_apply",
+    "description": "原子执行一组舞台编辑操作。常用 op：addAsset、addPreset、addText、addShape、addLine、addItems、update、remove、duplicate、move、select、align、distribute、group、ungroup、order、lock、visible、page、grid、name、fit。所有坐标单位为舞台像素，原点在页面左上角。",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "ops": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "操作数组，按顺序执行"
+        },
+        "atomic": {
+          "type": "boolean",
+          "description": "为 true 时整组操作合并为一步撤销，默认 true"
+        }
+      },
+      "required": [
+        "ops"
+      ]
+    }
+  },
+  {
+    "name": "stageplot_export_png",
+    "description": "导出 PNG 位图。返回尺寸与文件名；设置 download=true 触发浏览器下载，返回 dataUrl 需设置 returnDataUrl=true。",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string",
+          "enum": [
+            "page",
+            "content",
+            "selection"
+          ],
+          "description": "导出范围，默认 page"
+        },
+        "scale": {
+          "type": "number",
+          "description": "像素倍率，默认 2"
+        },
+        "background": {
+          "type": "string",
+          "enum": [
+            "page",
+            "transparent",
+            "white"
+          ],
+          "description": "背景，默认 page"
+        },
+        "download": {
+          "type": "boolean",
+          "description": "是否下载到本地"
+        },
+        "returnDataUrl": {
+          "type": "boolean",
+          "description": "是否在结果中返回 dataUrl"
+        }
+      }
+    }
+  },
+  {
+    "name": "stageplot_export_pdf",
+    "description": "导出 PDF。fit 页面尺寸贴合画布；a4/a3/letter 自动适配方向。设置 download=true 触发下载。",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string",
+          "enum": [
+            "page",
+            "content",
+            "selection"
+          ]
+        },
+        "pageSize": {
+          "type": "string",
+          "enum": [
+            "fit",
+            "a4",
+            "a3",
+            "letter"
+          ],
+          "description": "默认 fit"
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "portrait",
+            "landscape"
+          ]
+        },
+        "dpi": {
+          "type": "number",
+          "description": "嵌入图像 DPI，默认 200"
+        },
+        "margin": {
+          "type": "number",
+          "description": "页边距（pt），fit 模式忽略"
+        },
+        "download": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "name": "stageplot_undo_redo",
+    "description": "撤销或重做一步编辑。",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "undo",
+            "redo"
+          ]
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
+  }
+]

@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StagePlotPirate Document",
+  "type": "object",
+  "required": [
+    "version",
+    "page",
+    "items"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "app": {
+      "const": "stageplotpirate"
+    },
+    "name": {
+      "type": "string"
+    },
+    "page": {
+      "type": "object",
+      "required": [
+        "width",
+        "height",
+        "background"
+      ],
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 100,
+          "maximum": 8000
+        },
+        "height": {
+          "type": "number",
+          "minimum": 100,
+          "maximum": 8000
+        },
+        "background": {
+          "type": "string",
+          "description": "CSS 颜色，如 #ffffff"
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "properties": {
+        "visible": {
+          "type": "boolean"
+        },
+        "size": {
+          "type": "number"
+        },
+        "snap": {
+          "type": "boolean"
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "x",
+          "y",
+          "w",
+          "h"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "唯一标识，缺省自动生成"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "rect",
+              "ellipse",
+              "text",
+              "line"
+            ]
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "w": {
+            "type": "number"
+          },
+          "h": {
+            "type": "number"
+          },
+          "rotation": {
+            "type": "number",
+            "description": "0-360 度"
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "pos": {
+                "type": "string",
+                "enum": [
+                  "bottom",
+                  "top",
+                  "center",
+                  "none"
+                ]
+              },
+              "size": {
+                "type": "number"
+              },
+              "color": {
+                "type": "string"
+              },
+              "bold": {
+                "type": "boolean"
+              }
+            }
+          },
+          "asset": {
+            "type": "string",
+            "description": "image 专用：素材键，如 singer/singer.png"
+          },
+          "title": {
+            "type": "string"
+          },
+          "flipH": {
+            "type": "boolean"
+          },
+          "flipV": {
+            "type": "boolean"
+          },
+          "fill": {
+            "type": "string",
+            "description": "rect/ellipse 专用"
+          },
+          "stroke": {
+            "type": "string"
+          },
+          "strokeWidth": {
+            "type": "number"
+          },
+          "dash": {
+            "type": "boolean"
+          },
+          "radius": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string",
+            "description": "text 专用"
+          },
+          "fontSize": {
+            "type": "number"
+          },
+          "color": {
+            "type": "string"
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ]
+          },
+          "bold": {
+            "type": "boolean"
+          },
+          "italic": {
+            "type": "boolean"
+          },
+          "lineHeight": {
+            "type": "number"
+          },
+          "x1": {
+            "type": "number",
+            "description": "line 专用"
+          },
+          "y1": {
+            "type": "number"
+          },
+          "x2": {
+            "type": "number"
+          },
+          "y2": {
+            "type": "number"
+          },
+          "arrowStart": {
+            "type": "boolean"
+          },
+          "arrowEnd": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "x-ops": {
+    "addAsset": "asset(素材键), x, y, w?, h?, scale?, rotation?, opacity?, label?, labelPos?, labelSize?, flipH?, flipV?, select?",
+    "addPreset": "preset(预设 id), x?, y?, scale?, centered?, grouped?",
+    "addText": "text, x, y, w?, fontSize?, color?, align?, bold?, italic?, lineHeight?, rotation?, opacity?, select?",
+    "addShape": "shape(rect|ellipse), x, y, w, h, fill?, stroke?, strokeWidth?, dash?, radius?, label?, select?",
+    "addLine": "x1, y1, x2, y2, stroke?, strokeWidth?, dash?, arrow/arrowStart/arrowEnd?, label?, select?",
+    "addItems": "items(完整对象数组), group?, select?, atBottom?",
+    "update": "items:[{id, ...patch}] 或 id + patch（可修改 x/y/w/h/rotation/opacity/label/text/fill 等）",
+    "remove": "ids?（默认当前选区）, force?",
+    "duplicate": "ids?, dx?, dy?, select?",
+    "move": "ids?, dx, dy（连线会移动两个端点）",
+    "select": "ids 或 all:true, expandGroups?",
+    "align": "mode(left|hcenter|right|top|vcenter|bottom), relativeTo(selection|page)?",
+    "distribute": "axis(h|v)（至少 3 个对象）",
+    "group": "ids?（默认当前选区，至少 2 个）",
+    "ungroup": "ids?",
+    "order": "mode(front|back|forward|backward), ids?",
+    "lock": "ids?, locked?（默认 true）",
+    "visible": "ids?, visible?（默认 true）",
+    "page": "width?, height?, background?",
+    "grid": "visible?, snap?, size?",
+    "name": "name",
+    "fit": "（无参数，视图适应画布）",
+    "zoom": "zoom"
+  }
+}
