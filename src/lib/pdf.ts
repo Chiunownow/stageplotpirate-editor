@@ -69,7 +69,7 @@ export function buildPdf(page: PdfImagePage): Uint8Array {
     `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`;
   add(imageHeader, jpeg, '\nendstream');
   add(`<< /Length ${contentBytes.length} >>\nstream\n`, contentBytes, '\nendstream');
-  add(`<< /Title (Stage Plot) /Producer (StagePlotPirate) /Creator (StagePlotPirate) /CreationDate (D:${creationDate}) >>`);
+  add(`<< /Title (StagePlotPirate - Stage Plot) /Producer (StagePlotPirate) /Creator (StagePlotPirate) /CreationDate (D:${creationDate}) >>`);
 
   const header = asciiToBytes('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
   const offsets: number[] = [];

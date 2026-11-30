@@ -51,7 +51,7 @@ npm run build
 npx wrangler pages deploy dist --project-name stageplotpirate
 ```
 
-首次运行按提示登录 Cloudflare 并授权 Pages；也可设置 `CLOUDFLARE_API_TOKEN`（Pages: Edit）与 `CLOUDFLARE_ACCOUNT_ID` 后非交互部署。纯静态资源无需 Functions / 路由规则。
+首次运行按提示登录 Cloudflare 并授权 Pages；也可设置 `CLOUDFLARE_API_TOKEN`（Pages: Edit）与 `CLOUDFLARE_ACCOUNT_ID` 后非交互部署。纯静态资源无需 Functions / 路由规则。仓库内 `wrangler.toml` 已声明项目名与构建输出目录，Dashboard 的 Git 集成可直接使用 `npm run build` + `dist`。
 
 ### GitHub
 
