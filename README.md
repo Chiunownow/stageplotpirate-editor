@@ -51,14 +51,25 @@ python3 scripts/build_assets.py --repo ../StagePlotPirate --app .
 
 ## 部署
 
-### Cloudflare Pages
+线上地址：<https://stage.nownow.workers.dev>
+
+### Cloudflare Workers（静态资源）
+
+```bash
+npm run build
+npx wrangler deploy
+```
+
+`wrangler.toml` 已声明 Worker 名称 `stage`、静态资源目录 `dist/` 与 SPA 回退。首次运行按提示登录 Cloudflare；非交互环境设置 `CLOUDFLARE_API_TOKEN`（Workers Scripts: Edit）与 `CLOUDFLARE_ACCOUNT_ID` 后执行上述命令即可。纯静态资源，无后端与路由依赖。
+
+### Cloudflare Pages（可选）
 
 ```bash
 npm run build
 npx wrangler pages deploy dist --project-name stageplotpirate
 ```
 
-首次运行按提示登录 Cloudflare 并授权 Pages；也可设置 `CLOUDFLARE_API_TOKEN`（Pages: Edit）与 `CLOUDFLARE_ACCOUNT_ID` 后非交互部署。纯静态资源无需 Functions / 路由规则。仓库内 `wrangler.toml` 已声明项目名与构建输出目录，Dashboard 的 Git 集成可直接使用 `npm run build` + `dist`。
+需要使用 Pages: Edit 权限的 Token，或按提示登录授权。
 
 ### GitHub
 
