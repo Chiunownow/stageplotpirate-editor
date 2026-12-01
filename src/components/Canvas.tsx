@@ -83,10 +83,11 @@ function frameHandles(items: Item[], zoom: number): FrameInfo | null {
     const world = rotatePoint({ x: frame.x + lx, y: frame.y + ly }, frame.center, frame.rotation);
     return { key: k, world, cursor: HANDLE_CURSORS[k] };
   });
-  const rotate =
-    single
-      ? rotatePoint({ x: frame.x + frame.w / 2, y: frame.y - 30 / Math.max(0.05, zoom) }, frame.center, frame.rotation)
-      : null;
+  const rotate = rotatePoint(
+    { x: frame.x + frame.w / 2, y: frame.y - 30 / Math.max(0.05, zoom) },
+    frame.center,
+    frame.rotation,
+  );
   return { frame, handles, rotate };
 }
 
@@ -132,7 +133,6 @@ type DragState =
       ids: Set<string>;
       center: Point;
       startAngle: number;
-      singleId: string;
       pointerId: number;
     }
   | { kind: 'line-end'; snapshot: Item[]; id: string; end: 'start' | 'end'; pointerId: number }
@@ -399,7 +399,7 @@ export function Canvas() {
     const st = useEditor.getState();
     const items = st.doc.items;
     const selected = selectedItemsOf(items, st.selection);
-    if (selected.length !== 1) return;
+    if (!selected.length) return;
     const p = worldAt(e.clientX, e.clientY);
     st.beginBatch();
     dragRef.current = {
@@ -408,7 +408,6 @@ export function Canvas() {
       ids: new Set(st.selection),
       center,
       startAngle: (Math.atan2(p.y - center.y, p.x - center.x) * 180) / Math.PI,
-      singleId: selected[0].id,
       pointerId: e.pointerId,
     };
   };

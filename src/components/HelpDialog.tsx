@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useEditor } from '../store';
 import type { HelpTab } from '../store';
 import { getStagePlotApi } from '../lib/agent';
+import { REPO_LABEL, REPO_URL, UPSTREAM_URL } from '../lib/links';
 import { Button, Tabs } from './ui';
 import { Logo, Icon } from './Icons';
 import { Modal } from './ui';
@@ -199,11 +200,18 @@ export function HelpDialog() {
             名称是对 <strong>StagePlotPirate</strong> 项目与已停更的 <strong>StagePlotPro</strong> 的致敬：
             沿用经典素材语言，重建为现代编辑器。
           </p>
+          <h4 className="about-title">开源仓库</h4>
+          <p className="hint">
+            本项目已开源，欢迎 Star、提交 Issue 或 PR：
+            <a className="link repo-url" href={REPO_URL} target="_blank" rel="noreferrer">
+              {REPO_LABEL}
+            </a>
+          </p>
           <h4 className="about-title">素材来源与许可</h4>
           <ul className="about-list">
             <li>
               内置素材来自{' '}
-              <a className="link" href="https://github.com/Chiunownow/StagePlotPirate" target="_blank" rel="noreferrer">
+              <a className="link" href={UPSTREAM_URL} target="_blank" rel="noreferrer">
                 StagePlotPirate
               </a>{' '}
               （StagePlotPro 素材的移植整理，MIT License）。共 33 类、1889 个灰度素材与 5 套组合预设。
@@ -217,7 +225,11 @@ export function HelpDialog() {
             React 18 · TypeScript · Vite · Zustand · 原生 SVG 渲染与导出（PNG / PDF / SVG）。无 UI 框架、无追踪脚本。
           </p>
           <div className="agent-toolbar">
-            <a className="btn" href="https://github.com/Chiunownow/StagePlotPirate" target="_blank" rel="noreferrer">
+            <a className="btn" href={REPO_URL} target="_blank" rel="noreferrer">
+              <Icon name="github" size={15} />
+              GitHub 仓库
+            </a>
+            <a className="btn" href={UPSTREAM_URL} target="_blank" rel="noreferrer">
               <Icon name="external" size={15} />
               StagePlotPirate
             </a>

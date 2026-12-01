@@ -26,18 +26,20 @@ export function viewportCenterWorld(): Point {
   return { x: (w / 2 - v.x) / v.zoom, y: (h / 2 - v.y) / v.zoom };
 }
 
-function addAssetToCenter(assetKey: string) {
+function addAssetToCenter(assetKey: string, title?: string) {
   const st = useEditor.getState();
   st.addAssetAt(assetKey, viewportCenterWorld());
+  st.showToast(title ? `已添加「${title}」到画布` : '已添加素材到画布', { tone: 'success' });
 }
 
-function addPresetToCenter(presetId: string) {
+function addPresetToCenter(presetId: string, title?: string) {
   const st = useEditor.getState();
   st.addPresetAt(presetId, viewportCenterWorld());
+  st.showToast(title ? `已添加预设「${title}」` : '已添加预设组合', { tone: 'success' });
 }
 
 function AssetCell({ entry }: { entry: CatalogItem }) {
-  const add = () => addAssetToCenter(entry.asset);
+  const add = () => addAssetToCenter(entry.asset, entry.title);
   return (
     <button
       type="button"
@@ -68,7 +70,7 @@ function PresetCard({ preset }: { preset: Preset }) {
         e.dataTransfer.setData('application/x-stageplot-preset', preset.id);
         e.dataTransfer.effectAllowed = 'copy';
       }}
-      onClick={() => addPresetToCenter(preset.id)}
+      onClick={() => addPresetToCenter(preset.id, preset.nameZh)}
     >
       <img src={assetHref(preset.preview)} alt="" loading="lazy" decoding="async" draggable={false} />
       <span>{preset.nameZh}</span>
@@ -98,7 +100,7 @@ function CustomPresetCard({ preset }: { preset: SavedPreset }) {
           e.dataTransfer.setData('application/x-stageplot-preset', preset.id);
           e.dataTransfer.effectAllowed = 'copy';
         }}
-        onClick={() => addPresetToCenter(preset.id)}
+        onClick={() => addPresetToCenter(preset.id, preset.name)}
       >
         {preset.preview ? (
           <img src={preset.preview} alt="" loading="lazy" decoding="async" draggable={false} />
@@ -343,7 +345,7 @@ function AssetsPanel() {
                       e.dataTransfer.setData('application/x-stageplot-asset', key);
                       e.dataTransfer.effectAllowed = 'copy';
                     }}
-                    onClick={() => addAssetToCenter(key)}
+                    onClick={() => addAssetToCenter(key, asset.title)}
                   >
                     <img src={assetHref(asset.thumb)} alt="" loading="lazy" draggable={false} />
                   </button>

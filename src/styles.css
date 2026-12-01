@@ -128,6 +128,10 @@ a {
 .link:hover {
   text-decoration: underline;
 }
+.link.repo-url {
+  margin-left: 4px;
+  word-break: break-all;
+}
 
 /* ================================================================== */
 /* App shell                                                           */
@@ -1446,6 +1450,9 @@ select.input {
   opacity: 0.35;
   cursor: default;
 }
+a.gh-link {
+  text-decoration: none;
+}
 
 button:focus-visible,
 .btn:focus-visible,
@@ -1603,6 +1610,13 @@ button:focus-visible,
   font-size: inherit;
 }
 .status-btn:hover {
+  color: var(--brand);
+}
+.status-link {
+  color: inherit;
+  text-decoration: none;
+}
+.status-link:hover {
   color: var(--brand);
 }
 .api-dot {
@@ -2409,6 +2423,10 @@ kbd {
   }
   .toast-wrap {
     bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+  .toast-wrap.over-sheet {
+    top: calc(env(safe-area-inset-top) + 62px);
+    bottom: auto;
   }
   .modal-backdrop {
     padding: 10px;

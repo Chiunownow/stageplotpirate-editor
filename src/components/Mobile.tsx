@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useEditor } from '../store';
 import { PRESETS, assetHref } from '../lib/catalog';
+import { REPO_URL } from '../lib/links';
 import { downloadDocumentJson } from '../lib/export';
 import { Icon, type IconName } from './Icons';
 import { Button, IconButton, MenuRow } from './ui';
@@ -63,10 +64,10 @@ function AddSheet() {
     st().addLine(c.x - 90, c.y, c.x + 90, c.y, arrow);
     close();
   };
-  const addPreset = (id: string) => {
+  const addPreset = (id: string, name?: string) => {
     st().addPresetAt(id, viewportCenterWorld());
     close();
-    st().showToast('已添加预设组合', { tone: 'success' });
+    st().showToast(name ? `已添加预设「${name}」` : '已添加预设组合', { tone: 'success' });
   };
   const savePreset = () => {
     close();
@@ -119,7 +120,7 @@ function AddSheet() {
       {customPresets.length ? (
         <div className="preset-strip">
           {customPresets.map((p) => (
-            <button key={p.id} type="button" className="preset-card custom" onClick={() => addPreset(p.id)}>
+            <button key={p.id} type="button" className="preset-card custom" onClick={() => addPreset(p.id, p.name)}>
               {p.preview ? (
                 <img src={p.preview} alt="" loading="lazy" draggable={false} />
               ) : (
@@ -143,7 +144,7 @@ function AddSheet() {
       </div>
       <div className="preset-strip">
         {PRESETS.map((p) => (
-          <button key={p.id} type="button" className="preset-card" onClick={() => addPreset(p.id)}>
+          <button key={p.id} type="button" className="preset-card" onClick={() => addPreset(p.id, p.nameZh)}>
             <img src={assetHref(p.preview)} alt="" loading="lazy" draggable={false} />
             <span>{p.nameZh}</span>
           </button>
@@ -216,6 +217,14 @@ function MenuSheet() {
       <MenuRow icon="sparkles" label="AI Agent 控制台" onClick={() => { close(); st().openAgent(); }} />
       <MenuRow icon="help" label="快捷键与帮助" onClick={() => { close(); st().openHelp('shortcuts'); }} />
       <MenuRow icon="info" label="关于与素材版权" onClick={() => { close(); st().openHelp('about'); }} />
+      <MenuRow
+        icon="github"
+        label="GitHub 开源仓库"
+        onClick={() => {
+          close();
+          window.open(REPO_URL, '_blank', 'noopener,noreferrer');
+        }}
+      />
       <MenuRow
         icon="trash"
         label="清除本地数据"

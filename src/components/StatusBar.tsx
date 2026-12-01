@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useEditor } from '../store';
+import { REPO_URL } from '../lib/links';
 import { Icon } from './Icons';
 
 export function StatusBar() {
@@ -54,6 +55,16 @@ export function StatusBar() {
         <span className={`api-dot${apiReady ? ' on' : ''}`} />
         Agent API {apiReady ? '就绪' : '加载中'}
       </button>
+      <a
+        className="status-item status-link"
+        href={REPO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        title="GitHub 开源仓库"
+      >
+        <Icon name="github" size={12} />
+        GitHub
+      </a>
       <span className="status-item">{Math.round(view.zoom * 100)}%</span>
     </footer>
   );

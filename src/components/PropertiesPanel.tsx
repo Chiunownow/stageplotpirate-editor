@@ -5,6 +5,7 @@ import {
   getSelectionFrame,
   moveItemBy,
   normalizeAngle,
+  rotateItemsAround,
   scaleItemsInBounds,
 } from '../lib/geometry';
 import { PAGE_PRESETS } from '../lib/doc';
@@ -224,6 +225,15 @@ function SelectionProperties({ items, onPage }: { items: Item[]; onPage: () => v
     const state = useEditor.getState();
     if (state.batchSnapshot) state.endBatch();
   };
+  const rotateSelection = (delta: number) => {
+    if (!frame) return;
+    st().beginBatch();
+    st().mutate((d) => ({
+      ...d,
+      items: rotateItemsAround(d.items, selection, frame.center, delta),
+    }), { history: false });
+    st().endBatch();
+  };
   const opacityValue = items[0]?.opacity ?? 1;
 
   const summary = [
@@ -368,7 +378,18 @@ function SelectionProperties({ items, onPage }: { items: Item[]; onPage: () => v
                   </div>
                 </Field>
               </>
-            ) : null}
+            ) : (
+              <Field label="整体旋转">
+                <div className="inline-row">
+                  {[-90, 90, 180].map((deg) => (
+                    <button key={deg} type="button" className="mini-chip" onClick={() => rotateSelection(deg)}>
+                      {deg > 0 ? `+${deg}°` : `${deg}°`}
+                    </button>
+                  ))}
+                </div>
+                <p className="hint">也可拖动选区上方的旋转手柄，整组一起旋转。</p>
+              </Field>
+            )}
           </>
         ) : null}
         <div className="row-between">

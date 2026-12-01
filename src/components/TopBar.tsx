@@ -3,6 +3,7 @@ import { useEditor } from '../store';
 import { useIsMobile, useIsTablet } from '../lib/hooks';
 import { downloadDocumentJson } from '../lib/export';
 import { ASSETS } from '../lib/catalog';
+import { REPO_URL } from '../lib/links';
 import { Icon, Logo, type IconName } from './Icons';
 import { IconButton, MenuRow } from './ui';
 
@@ -283,6 +284,12 @@ export function TopBar() {
     { key: 'shortcuts', label: '快捷键与帮助', icon: 'help', shortcut: '?', onClick: () => st().openHelp('shortcuts') },
     { key: 'agentdoc', label: 'AI Agent API 文档', icon: 'code', onClick: () => st().openHelp('agent') },
     { key: 'about', label: '关于与素材版权', icon: 'info', onClick: () => st().openHelp('about') },
+    {
+      key: 'github',
+      label: 'GitHub 开源仓库',
+      icon: 'github',
+      onClick: () => window.open(REPO_URL, '_blank', 'noopener,noreferrer'),
+    },
     { key: 'h1', separator: true },
     {
       key: 'reset',
@@ -367,6 +374,16 @@ export function TopBar() {
         {!isMobile ? <span>导出</span> : null}
       </button>
       {!isMobile ? <IconButton icon="help" label="帮助" onClick={() => st().openHelp('shortcuts')} /> : null}
+      <a
+        className="icon-btn gh-link"
+        href={REPO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        title="GitHub 开源仓库"
+        aria-label="GitHub 开源仓库"
+      >
+        <Icon name="github" size={17} />
+      </a>
 
       <input
         ref={fileRef}

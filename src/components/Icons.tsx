@@ -12,7 +12,7 @@ export type IconName =
   | 'group' | 'ungroup' | 'rotate' | 'zoomIn' | 'zoomOut' | 'fit'
   | 'panelLeft' | 'panelRight' | 'settings' | 'swatch' | 'flipH' | 'flipV'
   | 'bold' | 'italic' | 'alignTextLeft' | 'alignTextCenter' | 'alignTextRight'
-  | 'stage' | 'keyboard' | 'link' | 'external' | 'warn' | 'circle' | 'diamond'
+  | 'stage' | 'keyboard' | 'link' | 'external' | 'github' | 'warn' | 'circle' | 'diamond'
   | 'moveUp' | 'moveDown' | 'selectAll' | 'preset' | 'sparkles' | 'code';
 
 const P: Record<IconName, ReactNode> = {
@@ -261,6 +261,13 @@ const P: Record<IconName, ReactNode> = {
   ),
   link: <path d="M10 14a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 7.3M14 10a4 4 0 0 0-5.7 0L6 12.3a4 4 0 0 0 5.7 5.7l1.3-1.3" />,
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5" />,
+  github: (
+    <path
+      fill="currentColor"
+      stroke="none"
+      d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"
+    />
+  ),
   warn: <path d="M12 3l9.5 17h-19L12 3zM12 9v5M12 17.5h.01" />,
   circle: <circle cx="12" cy="12" r="7" />,
   diamond: <path d="M12 3l9 9-9 9-9-9 9-9z" />,
