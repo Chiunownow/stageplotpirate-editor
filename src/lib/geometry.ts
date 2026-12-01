@@ -405,8 +405,12 @@ export function scaleItemsInBounds(
   const set = new Set(ids);
   const sx = from.w === 0 ? 1 : to.w / from.w;
   const sy = from.h === 0 ? 1 : to.h / from.h;
+  // Scalar properties (stroke, corner radius, font size, label size) follow a
+  // single factor so multi-item scaling never distorts each item on its own.
+  const scalar = Math.sqrt(Math.max(0.0001, sx * sy));
   return items.map((item) => {
     if (!set.has(item.id) || item.locked) return item;
+    const label = { ...item.label, size: Math.max(4, round(item.label.size * scalar)) };
     if (item.type === 'line') {
       return {
         ...item,
@@ -414,15 +418,29 @@ export function scaleItemsInBounds(
         y1: round(to.y + (item.y1 - from.y) * sy),
         x2: round(to.x + (item.x2 - from.x) * sx),
         y2: round(to.y + (item.y2 - from.y) * sy),
+        strokeWidth: Math.max(0, round(item.strokeWidth * scalar)),
+        label,
       };
     }
-    return {
+    const next = {
       ...item,
       x: round(to.x + (item.x - from.x) * sx),
       y: round(to.y + (item.y - from.y) * sy),
       w: round(Math.max(1, item.w * sx)),
       h: round(Math.max(1, item.h * sy)),
+      label,
     };
+    if (next.type === 'text') {
+      return { ...next, fontSize: Math.max(4, round(next.fontSize * scalar, 1)) };
+    }
+    if (next.type === 'rect' || next.type === 'ellipse') {
+      return {
+        ...next,
+        strokeWidth: Math.max(0, round(next.strokeWidth * scalar)),
+        radius: Math.max(0, round(next.radius * scalar)),
+      };
+    }
+    return next;
   });
 }
 

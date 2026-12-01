@@ -115,6 +115,32 @@ function resizeFrameRect(frame: Rect, handle: ResizeHandle, pointer: Point, keep
   return { x: l, y: t, w: Math.max(1, r - l), h: Math.max(1, b - t) };
 }
 
+/**
+ * Multi-item resize must scale the whole composition uniformly, otherwise
+ * every child gets its own aspect ratio and the group layout falls apart.
+ * Corner handles keep the frame ratio anchored at the opposite corner;
+ * edge handles scale both dimensions, anchored at the opposite edge.
+ */
+function resizeFrameUniform(frame: SelectionFrame, handle: ResizeHandle, pointer: Point): Rect {
+  if (handle.length === 2) return resizeFrameRect(frame, handle, pointer, true);
+  const min = 8;
+  let s: number;
+  if (handle === 'e') s = frame.w > 0 ? (pointer.x - frame.x) / frame.w : 1;
+  else if (handle === 'w') s = frame.w > 0 ? (frame.x + frame.w - pointer.x) / frame.w : 1;
+  else if (handle === 's') s = frame.h > 0 ? (pointer.y - frame.y) / frame.h : 1;
+  else s = frame.h > 0 ? (frame.y + frame.h - pointer.y) / frame.h : 1;
+  s = Math.max(s, min / Math.max(min, frame.w), min / Math.max(min, frame.h), 0.01);
+  const w = Math.max(1, frame.w * s);
+  const h = Math.max(1, frame.h * s);
+  let x = frame.center.x - w / 2;
+  let y = frame.center.y - h / 2;
+  if (handle === 'e') x = frame.x;
+  else if (handle === 'w') x = frame.x + frame.w - w;
+  if (handle === 's') y = frame.y;
+  else if (handle === 'n') y = frame.y + frame.h - h;
+  return { x, y, w, h };
+}
+
 type DragState =
   | { kind: 'pan'; sx: number; sy: number; vx: number; vy: number; pointerId: number; touch: boolean }
   | { kind: 'move'; start: Point; snapshot: Item[]; ids: Set<string>; bounds: Rect; pointerId: number }
@@ -614,7 +640,7 @@ export function Canvas() {
           );
           setDragInfo(getItemBounds(next));
         } else {
-          const rect = resizeFrameRect(d.frame, d.handle, pointer, e.shiftKey);
+          const rect = resizeFrameUniform(d.frame, d.handle, pointer);
           const ids = [...d.ids];
           st.mutate(
             (doc) => ({ ...doc, items: scaleItemsInBounds(d.snapshot, ids, d.frame, rect) }),

@@ -209,14 +209,19 @@ function SelectionProperties({ items, onPage }: { items: Item[]; onPage: () => v
       return;
     }
     if (!frame) return;
-    const next = { ...frame, [axis]: Math.max(8, value) } as typeof frame;
-    if (aspect && frame.w > 0 && frame.h > 0) {
-      if (axis === 'w') next.h = Math.round((frame.h * next.w) / frame.w);
-      else next.w = Math.round((frame.w * next.h) / frame.h);
-    }
+    // Multi-selection / group: scale uniformly on both axes so the internal
+    // layout of the selection is preserved instead of stretching each item.
+    const unit = axis === 'w' ? frame.w : frame.h;
+    if (unit <= 0) return;
+    const s = Math.max(1, value) / unit;
     st().mutate((d) => ({
       ...d,
-      items: scaleItemsInBounds(d.items, selection, frame, next),
+      items: scaleItemsInBounds(d.items, selection, frame, {
+        x: frame.x,
+        y: frame.y,
+        w: frame.w * s,
+        h: frame.h * s,
+      }),
     }));
   };
 
@@ -325,15 +330,19 @@ function SelectionProperties({ items, onPage }: { items: Item[]; onPage: () => v
                 <NumberField value={Math.round(frame.h)} min={1} onChange={(v) => setFrameSize('h', v)} />
               </Field>
             </div>
-            <div className="row-between">
-              <span className="hint">锁定宽高比</span>
-              <IconButton
-                icon="link"
-                label="锁定宽高比"
-                active={aspect}
-                onClick={() => setAspect(!aspect)}
-              />
-            </div>
+            {single ? (
+              <div className="row-between">
+                <span className="hint">锁定宽高比</span>
+                <IconButton
+                  icon="link"
+                  label="锁定宽高比"
+                  active={aspect}
+                  onClick={() => setAspect(!aspect)}
+                />
+              </div>
+            ) : (
+              <p className="hint">多选 / 组合整体等比缩放，保持素材之间的比例与位置关系。</p>
+            )}
             {single ? (
               <>
                 <Field label="旋转">
